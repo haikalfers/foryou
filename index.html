@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>something for you 🌄</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- Sky gradient canvas -->
+  <canvas id="skyCanvas"></canvas>
+
+  <!-- Mountain illustrated layer -->
+  <div id="mountainLayer">
+    <svg viewBox="0 0 1440 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="width:100%;display:block;">
+      <defs>
+        <!-- Sky glow behind main peak -->
+        <radialGradient id="sunGlow" cx="50%" cy="0%" r="65%">
+          <stop offset="0%"  stop-color="#ffd580" stop-opacity="0.65"/>
+          <stop offset="35%" stop-color="#f08020" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#c83010" stop-opacity="0"/>
+        </radialGradient>
+
+        <!-- Main peak — lit face warm gold/brown -->
+        <linearGradient id="peakLit" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%"   stop-color="#c8a050"/>
+          <stop offset="40%"  stop-color="#a07838"/>
+          <stop offset="100%" stop-color="#5a4020"/>
+        </linearGradient>
+        <!-- Main peak — shadow face dark green-grey -->
+        <linearGradient id="peakShadow" x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0%"   stop-color="#3a4830"/>
+          <stop offset="100%" stop-color="#1e2c1a"/>
+        </linearGradient>
+
+        <!-- Left volcano — background cool purple-blue -->
+        <linearGradient id="bgVolcano" x1="0" y1="0" x2="0.3" y2="1">
+          <stop offset="0%"   stop-color="#7888a0"/>
+          <stop offset="50%"  stop-color="#506070"/>
+          <stop offset="100%" stop-color="#2a3840"/>
+        </linearGradient>
+
+        <!-- Crater bowl interior -->
+        <radialGradient id="craterInner" cx="50%" cy="60%" r="80%">
+          <stop offset="0%"   stop-color="#2e3c28"/>
+          <stop offset="60%"  stop-color="#1e2c1a"/>
+          <stop offset="100%" stop-color="#141e14"/>
+        </radialGradient>
+
+        <!-- Rolling green-gold foreground hills -->
+        <linearGradient id="hillFront" x1="0" y1="0" x2="0.4" y2="1">
+          <stop offset="0%"   stop-color="#c8a840"/>
+          <stop offset="45%"  stop-color="#8a7828"/>
+          <stop offset="100%" stop-color="#2e3818"/>
+        </linearGradient>
+        <linearGradient id="hillFront2" x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0%"   stop-color="#b89030"/>
+          <stop offset="50%"  stop-color="#786020"/>
+          <stop offset="100%" stop-color="#283018"/>
+        </linearGradient>
+
+        <!-- Mid-ground dark green ridge -->
+        <linearGradient id="midRidge" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"   stop-color="#485c30"/>
+          <stop offset="100%" stop-color="#1e2c18"/>
+        </linearGradient>
+
+        <!-- Far right warm amber slope -->
+        <linearGradient id="rightSlope" x1="0" y1="0" x2="0.5" y2="1">
+          <stop offset="0%"   stop-color="#d0a060"/>
+          <stop offset="60%"  stop-color="#906838"/>
+          <stop offset="100%" stop-color="#402810"/>
+        </linearGradient>
+
+        <!-- Ground base -->
+        <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"   stop-color="#1e2c14"/>
+          <stop offset="100%" stop-color="#0e1808"/>
+        </linearGradient>
+
+        <!-- Atmospheric haze for far bg -->
+        <linearGradient id="hazeGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"   stop-color="#8898b8" stop-opacity="0.55"/>
+          <stop offset="100%" stop-color="#506070" stop-opacity="0.1"/>
+        </linearGradient>
+
+        <!-- Crater glow (lava warmth) -->
+        <radialGradient id="craterGlow" cx="50%" cy="100%" r="80%">
+          <stop offset="0%"   stop-color="#ff6010" stop-opacity="0.55"/>
+          <stop offset="70%"  stop-color="#c83010" stop-opacity="0.1"/>
+          <stop offset="100%" stop-color="#800010" stop-opacity="0"/>
+        </radialGradient>
+
+        <!-- Streaks on main peak face (erosion lines shadow) -->
+        <linearGradient id="streakShad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"   stop-color="#402808" stop-opacity="0.55"/>
+          <stop offset="100%" stop-color="#201408" stop-opacity="0.1"/>
+        </linearGradient>
+
+        <!-- Cloud light -->
+        <radialGradient id="cloudGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%"   stop-color="#fff8e8" stop-opacity="0.8"/>
+          <stop offset="100%" stop-color="#e8c880" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <!-- ── Sun corona glow ── -->
+      <ellipse cx="720" cy="0" rx="480" ry="200" fill="url(#sunGlow)" opacity="0.95"/>
+
+      <!-- ══ FAR BACKGROUND: distant volcano left (hazy blue-grey) ══ -->
+      <path d="
+        M0 200
+        C60 190 100 195 140 185
+        C180 175 210 172 240 160
+        C260 150 275 138 290 125
+        C300 115 308 108 315 100
+        C322 108 330 118 342 130
+        C358 145 375 158 400 170
+        C430 183 470 190 510 196
+        C550 202 600 205 650 208
+        L650 400 L0 400 Z
+      " fill="url(#bgVolcano)" opacity="0.72"/>
+
+      <!-- Atmospheric haze over far bg -->
+      <path d="
+        M0 195 C150 175 300 165 450 180 C550 190 650 200 650 208
+        L650 250 C550 242 400 235 250 238 C150 240 50 245 0 248 Z
+      " fill="url(#hazeGrad)" opacity="0.5"/>
+
+      <!-- Snow cap hint on far volcano -->
+      <path d="
+        M308 100 C311 96 314 92 315 88 C316 92 318 96 322 100
+        C318 104 312 104 308 100 Z
+      " fill="rgba(255,248,240,0.65)"/>
+      <!-- Faint smoke from far crater -->
+      <ellipse cx="315" cy="84" rx="8" ry="5" fill="rgba(220,210,200,0.35)"/>
+      <ellipse cx="318" cy="76" rx="6" ry="4" fill="rgba(220,210,200,0.22)"/>
+
+      <!-- ══ MAIN PEAK — RAUNG (center, tall) ══ -->
+
+      <!-- Shadow/left face of main peak -->
+      <path d="
+        M440 400
+        C458 365 476 330 496 295
+        C516 258 535 228 556 200
+        C572 178 586 160 600 142
+        C614 124 626 110 638 95
+        C650 80 662 64 672 50
+        C680 38 690 24 698 12
+        C704 4 710 0 716 0
+        C718 3 720 6 720 10
+        C715 18 708 30 700 46
+        C690 65 678 84 665 104
+        C648 128 630 152 614 176
+        C596 202 578 230 562 260
+        C540 298 520 338 504 400 Z
+      " fill="url(#peakShadow)"/>
+
+      <!-- Lit/right face of main peak -->
+      <path d="
+        M716 0 C720 6 724 14 730 24
+        C740 40 752 58 764 76
+        C778 96 793 116 810 138
+        C828 162 847 188 866 215
+        C888 246 910 278 932 312
+        C950 340 966 368 980 400
+        L504 400
+        C520 338 540 298 562 260
+        C578 230 596 202 614 176
+        C630 152 648 128 665 104
+        C678 84 690 65 700 46
+        C708 30 715 18 720 10
+        C718 6 718 3 716 0 Z
+      " fill="url(#peakLit)"/>
+
+      <!-- Erosion streak lines on lit face (painted texture feel) -->
+      <path d="M730 30 C748 60 762 92 772 128 C780 158 784 190 782 220" stroke="rgba(80,48,16,0.28)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M750 55 C768 88 782 124 790 164 C796 196 795 228 790 258" stroke="rgba(80,48,16,0.2)" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M770 90 C784 122 794 158 800 196 C806 228 806 260 800 290" stroke="rgba(80,48,16,0.18)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M700 38 C682 70 668 104 658 142 C650 172 648 204 652 234" stroke="rgba(30,44,26,0.3)" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M680 68 C664 98 652 132 646 168 C640 200 640 232 646 262" stroke="rgba(30,44,26,0.22)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+
+      <!-- Crater rim at top -->
+      <path d="
+        M704 6 C708 2 712 0 716 0 C718 0 720 2 722 4
+        C726 8 730 14 728 18 C724 14 720 12 716 12
+        C712 12 708 14 704 18 C702 14 702 10 704 6 Z
+      " fill="url(#craterGlow)" opacity="0.85"/>
+
+      <!-- ══ LEFT FOREGROUND RIDGE (dark green volcanic ridge) ══ -->
+      <path d="
+        M0 310
+        C40 295 80 290 120 282
+        C155 275 185 272 215 264
+        C240 257 258 252 275 244
+        C292 236 308 228 325 220
+        C342 212 360 206 378 200
+        C395 194 410 192 422 192
+        C434 198 444 210 455 224
+        C468 240 480 258 495 276
+        C512 296 530 316 550 338
+        C568 358 588 378 608 400
+        L0 400 Z
+      " fill="url(#midRidge)"/>
+
+      <!-- Green vegetation patches on left ridge -->
+      <path d="M40 310 C80 298 120 294 160 290 C180 288 200 290 220 286 C200 300 170 308 140 312 C110 316 75 316 40 314 Z" fill="rgba(50,70,30,0.55)"/>
+      <path d="M100 296 C130 286 162 282 195 278 C175 292 148 298 120 302 C108 304 102 302 100 296 Z" fill="rgba(60,82,35,0.45)"/>
+
+      <!-- ══ RIGHT SLOPE — warm amber sunlit hillside ══ -->
+      <path d="
+        M980 400
+        C990 380 1002 358 1018 334
+        C1036 308 1056 280 1080 252
+        C1100 228 1120 206 1142 185
+        C1162 165 1184 148 1208 135
+        C1228 124 1250 118 1272 115
+        C1294 118 1316 126 1336 138
+        C1358 152 1376 170 1398 192
+        C1420 215 1436 240 1440 265
+        L1440 400 Z
+      " fill="url(#rightSlope)"/>
+
+      <!-- Sunlit texture streaks on right slope -->
+      <path d="M1100 252 C1120 240 1142 230 1165 224 C1155 238 1140 250 1122 260 C1112 265 1104 262 1100 252Z" fill="rgba(220,180,80,0.35)"/>
+      <path d="M1130 280 C1154 268 1180 258 1208 252 C1196 268 1178 280 1158 288 C1146 293 1136 289 1130 280Z" fill="rgba(220,180,80,0.3)"/>
+      <path d="M1080 308 C1104 296 1130 286 1158 280 C1146 296 1128 308 1108 316 C1096 321 1086 317 1080 308Z" fill="rgba(200,160,70,0.28)"/>
+      <!-- Shadow groove on right -->
+      <path d="M1240 140 C1238 165 1232 195 1222 228 C1210 265 1196 302 1180 340" stroke="rgba(80,48,16,0.22)" stroke-width="3" fill="none" stroke-linecap="round"/>
+
+      <!-- ══ FOREGROUND CENTER CRATER CONE ══ -->
+      <path d="
+        M560 400
+        C572 378 588 354 606 328
+        C622 303 640 278 660 256
+        C676 236 692 220 708 208
+        C718 200 726 196 734 196
+        C742 196 750 200 760 208
+        C776 220 792 236 808 256
+        C828 278 846 303 862 328
+        C880 354 896 378 908 400 Z
+      " fill="url(#hillFront)"/>
+
+      <!-- Crater inner bowl -->
+      <path d="
+        M706 208 C716 200 726 196 734 196 C742 196 750 200 760 208
+        C750 216 742 222 734 222 C726 222 718 216 706 208 Z
+      " fill="url(#craterInner)" opacity="0.9"/>
+
+      <!-- Erosion ridges on center cone -->
+      <path d="M734 196 C742 218 748 246 750 278 C752 308 750 340 744 372" stroke="rgba(30,44,18,0.45)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M734 196 C726 218 720 246 718 278 C716 308 718 340 724 372" stroke="rgba(30,44,18,0.4)" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M750 240 C760 265 768 296 770 330 C772 358 768 382 760 400" stroke="rgba(80,60,10,0.3)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M718 240 C708 265 700 296 698 330 C696 358 700 382 708 400" stroke="rgba(80,60,10,0.28)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <!-- Sunlit patch on cone right side -->
+      <path d="M760 208 C778 228 794 252 806 278 C818 304 822 332 818 360 C808 338 800 308 792 278 C784 250 772 226 760 208 Z" fill="rgba(200,170,60,0.22)"/>
+
+      <!-- ══ GROUND / CALDERA FLOOR ══ -->
+      <path d="
+        M0 380 C200 370 400 366 560 370
+        C640 372 700 376 734 378
+        C768 376 828 372 908 370
+        C1060 366 1260 370 1440 378
+        L1440 400 L0 400 Z
+      " fill="url(#ground)"/>
+
+      <!-- Subtle cloud wisps catching sunrise light -->
+      <ellipse cx="180" cy="148" rx="55" ry="18" fill="rgba(255,240,200,0.12)"/>
+      <ellipse cx="1260" cy="130" rx="70" ry="22" fill="rgba(255,220,160,0.14)"/>
+      <ellipse cx="1320" cy="148" rx="50" ry="16" fill="rgba(255,200,120,0.1)"/>
+
+    </svg>
+  </div>
+
+  <!-- Golden particles (ash / light dust rising) -->
+  <div class="particles-bg" id="particlesBg"></div>
+
+  <div class="page">
+
+    <!-- ═══════════════════════════
+        INTRO SCREEN
+    ════════════════════════════ -->
+    <div id="introScreen">
+      <!-- Mountain icon deco -->
+      <div class="intro-deco">
+        <svg width="64" height="52" viewBox="0 0 64 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="32,2 58,50 6,50" fill="none" stroke="#f5c030" stroke-width="1.5" stroke-linejoin="round"/>
+          <polygon points="32,2 58,50 6,50" fill="url(#ig)" opacity="0.18"/>
+          <line x1="32" y1="2" x2="32" y2="14" stroke="#ffd580" stroke-width="1.2" stroke-linecap="round"/>
+          <line x1="26" y1="5" x2="38" y2="5" stroke="#ffd580" stroke-width="0.8" stroke-linecap="round" opacity="0.7"/>
+          <circle cx="32" cy="2" r="3" fill="#ffd580" opacity="0.9"/>
+          <ellipse cx="32" cy="2" rx="10" ry="6" fill="#f5c030" opacity="0.25"/>
+          <defs>
+            <linearGradient id="ig" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffd580"/>
+              <stop offset="100%" stop-color="#c83010"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+
+      <div class="intro-tag">how are you?</div>
+      <h1 class="intro-title">
+        This page is<br/>
+        <em>just for you</em>
+      </h1>
+
+      <div class="name-section">
+        <div class="name-label">Tulis nama kamu disini ✨</div>
+        <input
+          type="text"
+          id="recipientName"
+          placeholder="nama kamu..."
+          maxlength="30"
+          autocomplete="off"
+        />
+        <button class="btn-enter" id="btnEnter">Open 🌄</button>
+        <div class="intro-note">*hanya kamu yang boleh buka ini</div>
+      </div>
+    </div>
+
+
+    <!-- ═══════════════════════════
+        MAIN CONTENT
+    ════════════════════════════ -->
+    <div id="mainContent">
+
+      <!-- Greeting — no box, flows on background -->
+      <div class="greeting-section">
+        <div class="greeting-tag">✦ hey there ✦</div>
+        <h2 class="greeting-title">
+          Hii, <span id="nameDisplay">—</span> 🌄
+        </h2>
+        <p class="greeting-sub">
+          ada sesuatu yang pengen aku sampaikan,<br/>
+          tapi lebih enak kalau kamu dengerin langsung ☁️
+        </p>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Video section -->
+      <div class="video-section">
+        <div class="section-label">✦ sunrise cantik · puncak sejati raung 3344 ✦</div>
+
+        <div class="video-frame">
+          <video id="mainVideo" controls playsinline>
+            <source src="video.mp4" type="video/mp4"/>
+            Browser kamu tidak mendukung video.
+          </video>
+        </div>
+
+        <a
+          class="btn-download"
+          id="btnDownload"
+          href="video.mp4"
+          download="golden-sunrise.mp4"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Simpan video ini
+        </a>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Audio section -->
+      <div class="audio-section content-glass">
+        <div class="section-label">✦ a voice for you ✦</div>
+        <div class="audio-section-sub">
+          dua rekaman buat kamu — better kalo dengerin pake earphone yaa 🎵
+        </div>
+
+        <div class="track-cards">
+
+          <!-- Track 1 -->
+          <div class="track-card has-audio" id="card1">
+            <div class="track-top">
+              <div class="track-num">1</div>
+              <div class="track-text">
+                <div class="track-name" id="name1">Home.. 🌸</div>
+                <div class="track-hint">tap play untuk dengerin</div>
+              </div>
+            </div>
+            <div class="track-actions">
+              <div class="player-controls">
+                <button class="play-btn" id="playBtn1" onclick="togglePlay(1)">
+                  <svg id="icon1" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5v14l11-7z"/>
+                  </svg>
+                </button>
+                <div class="progress-wrap">
+                  <div class="progress-track" id="bar1"
+                    onmousedown="seekStart(event, 1)"
+                    ontouchstart="seekTouchStart(event, 1)">
+                    <div class="progress-fill" id="fill1"></div>
+                    <div class="progress-thumb" id="thumb1"></div>
+                  </div>
+                  <div class="time-row">
+                    <span id="cur1">0:00</span>
+                    <span id="dur1">0:00</span>
+                  </div>
+                </div>
+              </div>
+              <button class="download-btn" id="downloadBtn1" onclick="downloadTrack(1, 'Home')"
+                title="Download track">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/>
+                  <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Track 2 -->
+          <div class="track-card has-audio" id="card2">
+            <div class="track-top">
+              <div class="track-num">2</div>
+              <div class="track-text">
+                <div class="track-name" id="name2">April 💌</div>
+                <div class="track-hint">tap play untuk dengerin</div>
+              </div>
+            </div>
+            <div class="track-actions">
+              <div class="player-controls">
+                <button class="play-btn" id="playBtn2" onclick="togglePlay(2)">
+                  <svg id="icon2" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5v14l11-7z"/>
+                  </svg>
+                </button>
+                <div class="progress-wrap">
+                  <div class="progress-track" id="bar2"
+                    onmousedown="seekStart(event, 2)"
+                    ontouchstart="seekTouchStart(event, 2)">
+                    <div class="progress-fill" id="fill2"></div>
+                    <div class="progress-thumb" id="thumb2"></div>
+                  </div>
+                  <div class="time-row">
+                    <span id="cur2">0:00</span>
+                    <span id="dur2">0:00</span>
+                  </div>
+                </div>
+              </div>
+              <button class="download-btn" id="downloadBtn2" onclick="downloadTrack(2, 'April')"
+                title="Download track">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/>
+                  <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Closing note -->
+      <div class="closing-section">
+        <div class="closing-deco">🌄</div>
+        <p class="closing-text">
+          "Kayanya..<br/>
+          mau diulang ratusan kalipun —<br/>
+          aku bakalan tetep milih kamu deh."
+        </p>
+        <div class="closing-sig">— with care, always 🌸</div>
+
+        <!-- Secret envelope trigger -->
+        <div class="envelope-hint">ada satu hal lagi yang tersembunyi... 🤫</div>
+        <button class="envelope-btn" id="envelopeBtn" onclick="openBirthday()">
+          <div class="envelope-body">
+            <div class="envelope-flap" id="envFlap"></div>
+            <div class="envelope-letter" id="envLetter">🎂</div>
+          </div>
+          <div class="envelope-label">klik untuk buka ✨</div>
+        </button>
+      </div>
+
+    </div><!-- /#mainContent -->
+  </div><!-- /.page -->
+
+  <!-- ═══════════════════════════════════════════
+      BIRTHDAY PAGE OVERLAY
+  ════════════════════════════════════════════ -->
+  <div id="birthdayPage">
+    <canvas id="confettiCanvas"></canvas>
+
+    <div class="bday-content">
+      <div class="bday-stars-row">
+        <span class="bday-star s1">✦</span>
+        <span class="bday-star s2">✦</span>
+        <span class="bday-star s3">✦</span>
+        <span class="bday-star s4">✦</span>
+        <span class="bday-star s5">✦</span>
+      </div>
+
+      <div class="bday-cake-wrap">
+        <svg class="bday-cake-svg" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="60" cy="98" rx="52" ry="8" fill="#c83010" opacity="0.25"/>
+          <rect x="18" y="66" width="84" height="30" rx="8" fill="#e87820"/>
+          <rect x="18" y="66" width="84" height="8" rx="4" fill="#f5c030" opacity="0.6"/>
+          <rect x="30" y="40" width="60" height="28" rx="6" fill="#d4622a"/>
+          <rect x="30" y="40" width="60" height="7" rx="3" fill="#ffd580" opacity="0.7"/>
+          <path d="M34 40 Q38 33 42 40 Q46 33 50 40 Q54 33 58 40 Q62 33 66 40 Q70 33 74 40 Q78 33 82 40 Q86 33 86 40" fill="none" stroke="#fff8f0" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="36" cy="80" r="3" fill="#ffd580"/>
+          <circle cx="60" cy="80" r="3" fill="#ffd580"/>
+          <circle cx="84" cy="80" r="3" fill="#ffd580"/>
+          <circle cx="48" cy="88" r="2.5" fill="#f5c030"/>
+          <circle cx="72" cy="88" r="2.5" fill="#f5c030"/>
+          <rect x="47" y="22" width="6" height="18" rx="3" fill="#ffd580"/>
+          <rect x="58" y="16" width="6" height="24" rx="3" fill="#f5c030"/>
+          <rect x="69" y="22" width="6" height="18" rx="3" fill="#ffd580"/>
+          <ellipse cx="50" cy="20" rx="3" ry="4" fill="#ff8020" class="flame f1"/>
+          <ellipse cx="61" cy="13" rx="3.5" ry="5" fill="#ffb030" class="flame f2"/>
+          <ellipse cx="72" cy="20" rx="3" ry="4" fill="#ff8020" class="flame f3"/>
+          <ellipse cx="50" cy="21" rx="1.2" ry="2" fill="#fff8a0" class="flame f1"/>
+          <ellipse cx="61" cy="14" rx="1.5" ry="2.5" fill="#fff8a0" class="flame f2"/>
+          <ellipse cx="72" cy="21" rx="1.2" ry="2" fill="#fff8a0" class="flame f3"/>
+        </svg>
+      </div>
+
+      <div class="bday-tag">✦ selamat ulang tahun ✦</div>
+
+      <h1 class="bday-title">
+        Happy<br/><em>Birthday</em>
+      </h1>
+
+      <div class="bday-name-display" id="bdayName">—</div>
+
+      <p class="bday-message">
+        semoga di hari spesialmu ini,<br/>
+        kamu selalu dikelilingi kebaikan,<br/>
+        kebahagiaan, dan hal-hal indah<br/>
+        yang kamu pantas dapatkan 🌄✨
+      </p>
+
+      <div class="bday-divider"></div>
+
+      <div class="bday-wish-row">
+        <div class="bday-wish-item">🌋<span>semangat setinggi Raung</span></div>
+        <div class="bday-wish-item">🌄<span>hari seindah golden sunrise</span></div>
+        <div class="bday-wish-item">💛<span>selalu dicintai & berbahagia</span></div>
+      </div>
+
+      <button class="bday-close-btn" onclick="closeBirthday()">← kembali</button>
+    </div>
+  </div>
+
+  <audio id="audioEl1"></audio>
+  <audio id="audioEl2"></audio>
+
+  <script src="script.js"></script>
+</body>
+</html>
